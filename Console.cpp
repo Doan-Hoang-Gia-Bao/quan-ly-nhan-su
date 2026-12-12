@@ -8,6 +8,7 @@
 
 using namespace std;
 
+const DWORD VIRTUAL_TERMINAL_FLAG = 0x0004;   // bật xử lý mã ANSI của console Windows
 const int KEY_BACKSPACE = 8;
 const int KEY_FIRST_VISIBLE = 33;
 const int KEY_LAST_VISIBLE = 126;
@@ -20,7 +21,7 @@ void Console::enableColor() const {
 	DWORD dwMode = 0;
 
 	if (hOutput != INVALID_HANDLE_VALUE && GetConsoleMode(hOutput, &dwMode)) {
-		SetConsoleMode(hOutput, dwMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+		SetConsoleMode(hOutput, dwMode | VIRTUAL_TERMINAL_FLAG);
 	}
 }
 
@@ -64,6 +65,44 @@ void Console::printHeader(const string& title) const {
 		<< string(HEADER_BORDER_WIDTH, '=')
 		<< COLOR_RESET
 		<< endl;
+}
+
+/**********************************************************
+* @Description In tiêu đề trong khung dấu * (dùng cho màn hình đăng nhập)
+**********************************************************/
+void Console::printBoxTitle(const string& title) const {
+	const int iInnerWidth = FRAME_WIDTH - 2;
+	int iLeftSpace = (iInnerWidth - static_cast<int>(title.length())) / 2;
+	int iRightSpace = iInnerWidth - static_cast<int>(title.length()) - iLeftSpace;
+
+	cout << endl << COLOR_CYAN
+		<< string(FRAME_SPACE, ' ') << string(FRAME_WIDTH, '*') << endl
+		<< string(FRAME_SPACE, ' ') << '*' << string(iLeftSpace, ' ') << title
+		<< string(iRightSpace, ' ') << '*' << endl
+		<< string(FRAME_SPACE, ' ') << string(FRAME_WIDTH, '*')
+		<< COLOR_RESET << endl;
+}
+
+/**********************************************************
+* @Description In thanh trên của menu: tiêu đề nằm giữa các dấu *
+**********************************************************/
+void Console::printMenuTitle(const string& title) const {
+	string strTitle = " " + title + " ";
+	int iLeftStar = (FRAME_WIDTH - static_cast<int>(strTitle.length())) / 2;
+	int iRightStar = FRAME_WIDTH - static_cast<int>(strTitle.length()) - iLeftStar;
+
+	cout << endl << COLOR_CYAN
+		<< string(FRAME_SPACE, ' ') << string(iLeftStar, '*') << strTitle
+		<< string(iRightStar, '*') << COLOR_RESET << endl;
+}
+
+/**********************************************************
+* @Description In thanh dưới của menu
+**********************************************************/
+void Console::printMenuFooter() const {
+	cout << COLOR_CYAN
+		<< string(FRAME_SPACE, ' ') << string(FRAME_WIDTH, '*')
+		<< COLOR_RESET << endl;
 }
 
 /**********************************************************

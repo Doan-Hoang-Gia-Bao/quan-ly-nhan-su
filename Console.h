@@ -10,6 +10,9 @@ public:
 	void sleep(const int milliseconds) const;
 
 	void printHeader(const std::string& title) const;
+	void printBoxTitle(const std::string& title) const;
+	void printMenuTitle(const std::string& title) const;
+	void printMenuFooter() const;
 	void printBorder() const;
 	void printMenuItem(const std::string& text, const char* color) const;
 	void printNotice(const std::string& message, const char* color) const;

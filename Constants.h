@@ -32,3 +32,5 @@ const int BORDER_HEADER_SPACE = 34;    // viền ==
 const int NOTICE_SPACE = 30;           // thông báo sau mỗi thao tác
 const int HEADER_BORDER_WIDTH = 32;    // độ dài viền ==
 const int MENU_BORDER_WIDTH = 24;      // độ dài viền *
+const int FRAME_SPACE = 30;            // căn lề khung đăng nhập và khung menu
+const int FRAME_WIDTH = 44;            // độ rộng khung đăng nhập và khung menu

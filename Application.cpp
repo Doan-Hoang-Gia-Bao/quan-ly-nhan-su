@@ -79,7 +79,7 @@ bool Application::loginAdmin() {
 
 	while (iWrongTime < MAX_WRONG_TIME) {
 		this->_console.clearScreen();
-		this->_console.printHeader("DANG NHAP ADMIN");
+		this->_console.printBoxTitle("DANG NHAP ADMIN");
 		cout << endl;
 
 		string strUserName = this->_console.readLine("User : ");
@@ -111,7 +111,7 @@ bool Application::loginEmployee() {
 
 	while (iWrongTime < MAX_WRONG_TIME) {
 		this->_console.clearScreen();
-		this->_console.printHeader("DANG NHAP EMPLOYEE");
+		this->_console.printBoxTitle("DANG NHAP EMPLOYEES");
 		cout << endl;
 
 		string strUserName = this->_console.readLine("User : ");
@@ -154,13 +154,14 @@ void Application::forceChangeDefaultPassword(const int index) {
 void Application::adminMenu() {
 	while (true) {
 		this->_console.clearScreen();
-		this->_console.printHeader("MENU ADMIN");
+		this->_console.printMenuTitle("MENU");
 		this->_console.printMenuItem("1. Them Employee", COLOR_GREEN);
 		this->_console.printMenuItem("2. Xoa Employee", COLOR_GREEN);
 		this->_console.printMenuItem("3. Tim Employee", COLOR_GREEN);
 		this->_console.printMenuItem("4. Cap nhat Employee", COLOR_GREEN);
 		this->_console.printMenuItem("5. Hien thi thong tin Employee", COLOR_GREEN);
 		this->_console.printMenuItem("6. Thoat!", COLOR_RED);
+		this->_console.printMenuFooter();
 
 		char cChoice = this->_console.readChoice("Moi nhap: ");
 		switch (cChoice) {
@@ -403,10 +404,11 @@ void Application::printAllEmployees() const {
 void Application::employeeMenu(const int index) {
 	while (true) {
 		this->_console.clearScreen();
-		this->_console.printHeader("MENU EMPLOYEE");
+		this->_console.printMenuTitle("MENU EMPLOYEE");
 		this->_console.printMenuItem("1. Xem thong tin tai khoan", COLOR_GREEN);
 		this->_console.printMenuItem("2. Doi password", COLOR_GREEN);
 		this->_console.printMenuItem("3. Thoat", COLOR_RED);
+		this->_console.printMenuFooter();
 
 		char cChoice = this->_console.readChoice("Moi nhap: ");
 		switch (cChoice) {
