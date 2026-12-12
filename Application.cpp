@@ -43,16 +43,21 @@ void Application::run() {
 	while (bRunning) {
 		this->_console.clearScreen();
 		this->_console.printHeader("QUAN LY NHAN SU");
-		this->_console.printMenuItem("1. Dang nhap", COLOR_GREEN);
-		this->_console.printMenuItem("2. Thoat", COLOR_RED);
+		this->_console.printMenuItem("1. Dang nhap Admin", COLOR_GREEN);
+		this->_console.printMenuItem("2. Dang nhap Employee", COLOR_GREEN);
+		this->_console.printMenuItem("3. Thoat", COLOR_RED);
 
 		char cChoice = this->_console.readChoice("Moi nhap: ");
 		switch (cChoice) {
 			case '1': {
-				bRunning = this->login();
+				bRunning = this->loginAdmin();
 				break;
 			}
 			case '2': {
+				bRunning = this->loginEmployee();
+				break;
+			}
+			case '3': {
 				bRunning = false;
 				break;
 			}
@@ -65,35 +70,59 @@ void Application::run() {
 }
 
 /**********************************************************
-* @Description Đăng nhập, tự nhận ra admin hay employee rồi mở menu tương ứng
+* @Description Đăng nhập admin, thành công thì mở menu admin
 * @return false nếu nhập sai MAX_WRONG_TIME lần (thoát chương trình),
 * true nếu đăng nhập xong và quay lại menu chính
 **********************************************************/
-bool Application::login() {
+bool Application::loginAdmin() {
 	int iWrongTime = 0;
 
 	while (iWrongTime < MAX_WRONG_TIME) {
 		this->_console.clearScreen();
-		this->_console.printHeader("DANG NHAP");
+		this->_console.printHeader("DANG NHAP ADMIN");
 		cout << endl;
 
 		string strUserName = this->_console.readLine("User : ");
 		string strPassword = this->_console.readPassword("Pass : ");
 
-		int iAdminIndex = this->_admins.findLoginIndex(strUserName, strPassword);
-		if (iAdminIndex >= 0) {
-			this->_console.printNotice("Dang nhap thanh cong! (Admin)", COLOR_GREEN);
+		if (this->_admins.findLoginIndex(strUserName, strPassword) >= 0) {
+			this->_console.printNotice("Dang nhap thanh cong!", COLOR_GREEN);
 			this->_console.sleep(DELAY_TIME);
 			this->adminMenu();
 			return true;
 		}
 
-		int iEmployeeIndex = this->_employees.findLoginIndex(strUserName, strPassword);
-		if (iEmployeeIndex >= 0) {
-			this->_console.printNotice("Dang nhap thanh cong! (Employee)", COLOR_GREEN);
+		iWrongTime++;
+		this->_console.showMessage("Username hoac password sai (" + to_string(iWrongTime) + "/" + to_string(MAX_WRONG_TIME) + ")", COLOR_RED);
+	}
+
+	this->_console.showMessage("Dang nhap sai " + to_string(MAX_WRONG_TIME) + " lan - thoat chuong trinh", COLOR_RED);
+	return false;
+}
+
+/**********************************************************
+* @Description Đăng nhập employee, thành công thì mở menu employee
+* @return false nếu nhập sai MAX_WRONG_TIME lần (thoát chương trình),
+* true nếu đăng nhập xong và quay lại menu chính
+* @attention Lần đầu đăng nhập (password mặc định) bắt buộc đổi password
+**********************************************************/
+bool Application::loginEmployee() {
+	int iWrongTime = 0;
+
+	while (iWrongTime < MAX_WRONG_TIME) {
+		this->_console.clearScreen();
+		this->_console.printHeader("DANG NHAP EMPLOYEE");
+		cout << endl;
+
+		string strUserName = this->_console.readLine("User : ");
+		string strPassword = this->_console.readPassword("Pass : ");
+
+		int iIndex = this->_employees.findLoginIndex(strUserName, strPassword);
+		if (iIndex >= 0) {
+			this->_console.printNotice("Dang nhap thanh cong!", COLOR_GREEN);
 			this->_console.sleep(DELAY_TIME);
-			this->forceChangeDefaultPassword(iEmployeeIndex);
-			this->employeeMenu(iEmployeeIndex);
+			this->forceChangeDefaultPassword(iIndex);
+			this->employeeMenu(iIndex);
 			return true;
 		}
 

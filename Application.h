@@ -15,7 +15,8 @@ public:
 
 private:
 	// Đăng nhập
-	bool login();
+	bool loginAdmin();
+	bool loginEmployee();
 	void forceChangeDefaultPassword(const int index);
 
 	// Chức năng admin
