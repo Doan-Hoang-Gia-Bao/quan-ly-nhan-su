@@ -1,5 +1,4 @@
-#ifndef USERMANAGER_H_INCLUDED_
-#define USERMANAGER_H_INCLUDED_
+#pragma once
 
 #include <cstdio>
 #include <fstream>
@@ -231,5 +230,3 @@ private:
 	std::string _strAccountFile;
 	std::vector<T> _vecUsers;
 };
-
-#endif

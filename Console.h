@@ -1,5 +1,4 @@
-#ifndef CONSOLE_H_INCLUDED_
-#define CONSOLE_H_INCLUDED_
+#pragma once
 
 #include <string>
 
@@ -24,4 +23,3 @@ private:
 	static int readKey();
 };
 
-#endif

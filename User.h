@@ -1,5 +1,4 @@
-#ifndef USER_H_INCLUDED_
-#define USER_H_INCLUDED_
+#pragma once
 
 #include <string>
 #include "Profile.h"
@@ -17,5 +16,3 @@ private:
 	std::string _strUserName;
 	std::string _strPassword;
 };
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef VALIDATOR_H_INCLUDED_
-#define VALIDATOR_H_INCLUDED_
+#pragma once
 
 #include <string>
 
@@ -13,5 +12,3 @@ public:
 	static std::string trim(const std::string& text);
 	static std::string toLowerCase(const std::string& text);
 };
-
-#endif

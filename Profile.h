@@ -1,5 +1,4 @@
-#ifndef PROFILE_H_INCLUDED_
-#define PROFILE_H_INCLUDED_
+#pragma once
 
 #include <string>
 
@@ -25,4 +24,3 @@ private:
 	std::string _strEmail;
 };
 
-#endif

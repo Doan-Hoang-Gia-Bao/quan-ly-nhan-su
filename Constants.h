@@ -1,5 +1,4 @@
-#ifndef CONSTANTS_H_INCLUDED_
-#define CONSTANTS_H_INCLUDED_
+#pragma once
 
 #include <cstddef>
 
@@ -38,5 +37,3 @@ const int BORDER_HEADER_SPACE = 34;    // viền ==
 const int NOTICE_SPACE = 30;           // thông báo sau mỗi thao tác
 const int HEADER_BORDER_WIDTH = 32;    // độ dài viền ==
 const int MENU_BORDER_WIDTH = 24;      // độ dài viền *
-
-#endif

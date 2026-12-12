@@ -1,5 +1,4 @@
-#ifndef APPLICATION_H_INCLUDED_
-#define APPLICATION_H_INCLUDED_
+#pragma once
 
 #include <string>
 #include "Profile.h"
@@ -54,4 +53,3 @@ private:
 	UserManager<User> _employees;
 };
 
-#endif
