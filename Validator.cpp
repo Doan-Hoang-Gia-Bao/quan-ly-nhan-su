@@ -10,8 +10,8 @@ using namespace std;
 * @return true nếu hợp lệ
 * @attention Chỉ gồm chữ, số, dấu _ và không trùng tên file hệ thống
 **********************************************************/
-bool Validator::isValidUserName(const string& userName) {
-	if (userName.empty() || userName.length() > MAX_USERNAME_LENGTH) {
+bool Validator::isValidUserName(const string& userName) const {
+	if (userName.empty()) {
 		return false;
 	}
 
@@ -23,8 +23,8 @@ bool Validator::isValidUserName(const string& userName) {
 
 	// Tránh ghi đè Administrators.txt / Employees.txt khi tạo file [username].txt
 	// (Windows không phân biệt hoa thường nên so sánh dạng chữ thường)
-	string strFileName = Validator::toLowerCase(userName + FILE_EXTENSION);
-	if (strFileName == Validator::toLowerCase(ADMIN_FILE) || strFileName == Validator::toLowerCase(EMPLOYEE_FILE)) {
+	string strFileName = this->toLowerCase(userName + FILE_EXTENSION);
+	if (strFileName == this->toLowerCase(ADMIN_FILE) || strFileName == this->toLowerCase(EMPLOYEE_FILE)) {
 		return false;
 	}
 
@@ -33,30 +33,18 @@ bool Validator::isValidUserName(const string& userName) {
 
 /**********************************************************
 * @Description Kiểm tra password hợp lệ
-* @return true nếu hợp lệ
-* @attention Độ dài MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH, không chứa khoảng trắng
-* @attention Không được trùng password mặc định
+* @return true nếu không rỗng
 **********************************************************/
-bool Validator::isValidPassword(const string& password) {
-	if (password.length() < MIN_PASSWORD_LENGTH || password.length() > MAX_PASSWORD_LENGTH) {
-		return false;
-	}
-
-	for (char cChar : password) {
-		if (!isgraph(static_cast<unsigned char>(cChar))) {
-			return false;
-		}
-	}
-
-	return password != DEFAULT_PASSWORD;
+bool Validator::isValidPassword(const string& password) const {
+	return !password.empty();
 }
 
 /**********************************************************
 * @Description Kiểm tra chuỗi văn bản (họ tên, địa chỉ) hợp lệ
-* @return true nếu không rỗng, không quá dài, không có ký tự điều khiển
+* @return true nếu không rỗng và không có ký tự điều khiển
 **********************************************************/
-bool Validator::isValidText(const string& text) {
-	if (text.empty() || text.length() > MAX_TEXT_LENGTH) {
+bool Validator::isValidText(const string& text) const {
+	if (text.empty()) {
 		return false;
 	}
 
@@ -73,7 +61,7 @@ bool Validator::isValidText(const string& text) {
 * @Description Kiểm tra số điện thoại hợp lệ
 * @return true nếu đủ PHONE_LENGTH chữ số
 **********************************************************/
-bool Validator::isValidPhone(const string& phone) {
+bool Validator::isValidPhone(const string& phone) const {
 	if (phone.length() != PHONE_LENGTH) {
 		return false;
 	}
@@ -93,12 +81,12 @@ bool Validator::isValidPhone(const string& phone) {
 * @attention Đúng một ký tự @, phần tên và phần tên miền không rỗng
 * @attention Tên miền có dấu chấm, không có hai dấu chấm liên tiếp
 **********************************************************/
-bool Validator::isValidEmail(const string& email) {
+bool Validator::isValidEmail(const string& email) const {
 	const string LOCAL_SYMBOLS = "._%+-";
 	const string DOMAIN_SYMBOLS = ".-";
 
 	size_t iAtPos = email.find('@');
-	if (email.length() > MAX_EMAIL_LENGTH || iAtPos == string::npos || iAtPos == 0 || iAtPos != email.rfind('@')) {
+	if (iAtPos == string::npos || iAtPos == 0 || iAtPos != email.rfind('@')) {
 		return false;
 	}
 
@@ -132,7 +120,7 @@ bool Validator::isValidEmail(const string& email) {
 * @Description Cắt khoảng trắng ở đầu và cuối chuỗi
 * @return Chuỗi đã cắt
 **********************************************************/
-string Validator::trim(const string& text) {
+string Validator::trim(const string& text) const {
 	const string WHITESPACE = " \t\r\n";
 
 	size_t iBegin = text.find_first_not_of(WHITESPACE);
@@ -148,7 +136,7 @@ string Validator::trim(const string& text) {
 * @Description Đổi chuỗi sang chữ thường
 * @return Chuỗi chữ thường
 **********************************************************/
-string Validator::toLowerCase(const string& text) {
+string Validator::toLowerCase(const string& text) const {
 	string strResult = text;
 
 	for (char& cChar : strResult) {

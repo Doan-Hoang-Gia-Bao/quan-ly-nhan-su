@@ -16,10 +16,6 @@ $(TARGET): $(OBJS)
 $(OBJS): $(wildcard *.h)
 
 clean:
-ifeq ($(OS),Windows_NT)
 	-del /Q /F *.o $(TARGET)
-else
-	rm -f *.o $(TARGET)
-endif
 
 .PHONY: all clean

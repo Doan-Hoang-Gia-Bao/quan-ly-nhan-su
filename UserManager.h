@@ -17,7 +17,7 @@
 template <typename T>
 class UserManager {
 public:
-	explicit UserManager(const std::string& accountFile) {
+	UserManager(const std::string& accountFile) {
 		this->_strAccountFile = accountFile;
 	}
 
@@ -101,11 +101,6 @@ public:
 		std::vector<std::string> vecLines(PROFILE_LINE_COUNT);
 		for (size_t iLine = 0; iLine < vecLines.size(); iLine++) {
 			std::getline(fileProfile, vecLines[iLine]);
-
-			// Bỏ ký tự \r nếu file được tạo trên hệ điều hành khác
-			if (!vecLines[iLine].empty() && vecLines[iLine].back() == '\r') {
-				vecLines[iLine].pop_back();
-			}
 		}
 
 		fileProfile.close();
@@ -114,60 +109,47 @@ public:
 	}
 
 	/**********************************************************
-	* @Description Thêm user: tạo file hồ sơ rồi cập nhật file tài khoản
-	* @return false nếu ghi file thất bại (danh sách và file được hoàn tác)
+	* @Description Thêm user: cập nhật file tài khoản và tạo file hồ sơ
+	* @return false nếu ghi file thất bại
 	**********************************************************/
 	bool add(const T& user) {
-		if (!this->saveProfile(user)) {
-			return false;
-		}
-
 		this->_vecUsers.push_back(user);
+
 		if (!this->save()) {
-			this->_vecUsers.pop_back();
-			std::remove((user.getUserName() + FILE_EXTENSION).c_str());
 			return false;
 		}
 
-		return true;
+		return this->saveProfile(user);
 	}
 
 	/**********************************************************
 	* @Description Xóa user: cập nhật file tài khoản rồi xóa file hồ sơ
-	* @return false nếu ghi file thất bại (danh sách được hoàn tác)
+	* @return false nếu ghi file tài khoản thất bại
 	**********************************************************/
 	bool remove(const int index) {
-		T backup = this->_vecUsers[static_cast<size_t>(index)];
+		std::string strUserName = this->_vecUsers[static_cast<size_t>(index)].getUserName();
 
 		this->_vecUsers.erase(this->_vecUsers.begin() + index);
 		if (!this->save()) {
-			this->_vecUsers.insert(this->_vecUsers.begin() + index, backup);
 			return false;
 		}
 
-		std::remove((backup.getUserName() + FILE_EXTENSION).c_str());
+		std::remove((strUserName + FILE_EXTENSION).c_str());
 		return true;
 	}
 
 	/**********************************************************
 	* @Description Đổi password của user và ghi file tài khoản
 	* @return false nếu password không hợp lệ hoặc ghi file thất bại
-	* (password cũ được giữ lại)
 	**********************************************************/
 	bool updatePassword(const int index, const std::string& newPassword) {
 		T& user = this->_vecUsers[static_cast<size_t>(index)];
-		std::string strOldPassword = user.getPassword();
 
 		if (!user.setPassword(newPassword)) {
 			return false;
 		}
 
-		if (!this->save()) {
-			user.setPassword(strOldPassword);
-			return false;
-		}
-
-		return true;
+		return this->save();
 	}
 
 	/**********************************************************
@@ -189,10 +171,11 @@ public:
 	* @attention Vì tên file [username].txt không phân biệt hoa thường trên Windows
 	**********************************************************/
 	bool exists(const std::string& userName) const {
-		std::string strLowerName = Validator::toLowerCase(userName);
+		Validator validator;
+		std::string strLowerName = validator.toLowerCase(userName);
 
 		for (size_t iIndex = 0; iIndex < this->_vecUsers.size(); iIndex++) {
-			if (Validator::toLowerCase(this->_vecUsers[iIndex].getUserName()) == strLowerName) {
+			if (validator.toLowerCase(this->_vecUsers[iIndex].getUserName()) == strLowerName) {
 				return true;
 			}
 		}

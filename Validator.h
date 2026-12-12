@@ -4,11 +4,11 @@
 
 class Validator {
 public:
-	static bool isValidUserName(const std::string& userName);
-	static bool isValidPassword(const std::string& password);
-	static bool isValidText(const std::string& text);
-	static bool isValidPhone(const std::string& phone);
-	static bool isValidEmail(const std::string& email);
-	static std::string trim(const std::string& text);
-	static std::string toLowerCase(const std::string& text);
+	bool isValidUserName(const std::string& userName) const;
+	bool isValidPassword(const std::string& password) const;
+	bool isValidText(const std::string& text) const;
+	bool isValidPhone(const std::string& phone) const;
+	bool isValidEmail(const std::string& email) const;
+	std::string trim(const std::string& text) const;
+	std::string toLowerCase(const std::string& text) const;
 };

@@ -1,24 +1,20 @@
 #include "Application.h"
 
 #include <iostream>
-#include "Console.h"
 #include "Constants.h"
-#include "Validator.h"
 
 using namespace std;
 
-namespace {
 const char* const MSG_CANCELLED = "Da huy thao tac";
 const char* const MSG_HINT_CANCEL = "(De trong roi nhan Enter de huy thao tac)";
 const char* const MSG_INVALID_CHOICE = "Lua chon khong hop le";
 const char* const MSG_NOT_FOUND = "Tai khoan khong ton tai";
 const char* const MSG_FILE_ERROR = "Khong ghi duoc file du lieu";
-const char* const MSG_INVALID_NAME = "Khong hop le (khong de trong, toi da 100 ky tu)";
+const char* const MSG_INVALID_TEXT = "Khong hop le (khong duoc de trong)";
 const char* const MSG_INVALID_PHONE = "So dien thoai phai gom dung 10 chu so";
 const char* const MSG_INVALID_EMAIL = "Email khong dung dinh dang (vi du: ten@tenmien.com)";
-const char* const MSG_INVALID_USERNAME = "Username chi gom chu, so, dau _ (toi da 30 ky tu) va khong trung ten file he thong";
-const char* const MSG_INVALID_PASSWORD = "Password phai tu 6 den 32 ky tu, khong co khoang trang va khac password mac dinh";
-}
+const char* const MSG_INVALID_USERNAME = "Username chi gom chu, so, dau _ va khong trung ten file he thong";
+const char* const MSG_INVALID_PASSWORD = "Password khong duoc de trong";
 
 /**********************************************************
 * @Description Khởi tạo ứng dụng với hai danh sách tài khoản
@@ -31,26 +27,26 @@ Application::Application() : _admins(ADMIN_FILE), _employees(EMPLOYEE_FILE) {
 * @attention Thoát khi người dùng chọn Thoat hoặc đăng nhập sai quá MAX_WRONG_TIME lần
 **********************************************************/
 void Application::run() {
-	Console::enableColor();
+	this->_console.enableColor();
 
 	if (!this->_admins.load()) {
-		Console::showMessage(string("Khong mo duoc file ") + ADMIN_FILE, COLOR_RED);
+		this->_console.showMessage(string("Khong mo duoc file ") + ADMIN_FILE, COLOR_RED);
 		return;
 	}
 
 	if (!this->_employees.load()) {
-		Console::printNotice(string("Chua co file ") + EMPLOYEE_FILE + " - se tu tao khi them employee dau tien", COLOR_YELLOW);
-		Console::sleep(DELAY_TIME);
+		this->_console.printNotice(string("Chua co file ") + EMPLOYEE_FILE + " - se tu tao khi them employee dau tien", COLOR_YELLOW);
+		this->_console.sleep(DELAY_TIME);
 	}
 
 	bool bRunning = true;
 	while (bRunning) {
-		Console::clearScreen();
-		Console::printHeader("QUAN LY NHAN SU");
-		Console::printMenuItem("1. Dang nhap", COLOR_GREEN);
-		Console::printMenuItem("2. Thoat", COLOR_RED);
+		this->_console.clearScreen();
+		this->_console.printHeader("QUAN LY NHAN SU");
+		this->_console.printMenuItem("1. Dang nhap", COLOR_GREEN);
+		this->_console.printMenuItem("2. Thoat", COLOR_RED);
 
-		char cChoice = Console::readChoice("Moi nhap: ");
+		char cChoice = this->_console.readChoice("Moi nhap: ");
 		switch (cChoice) {
 			case '1': {
 				bRunning = this->login();
@@ -61,7 +57,7 @@ void Application::run() {
 				break;
 			}
 			default: {
-				Console::showMessage(MSG_INVALID_CHOICE, COLOR_RED);
+				this->_console.showMessage(MSG_INVALID_CHOICE, COLOR_RED);
 				break;
 			}
 		}
@@ -77,57 +73,50 @@ bool Application::login() {
 	int iWrongTime = 0;
 
 	while (iWrongTime < MAX_WRONG_TIME) {
-		Console::clearScreen();
-		Console::printHeader("DANG NHAP");
+		this->_console.clearScreen();
+		this->_console.printHeader("DANG NHAP");
 		cout << endl;
 
-		string strUserName = Console::readLine("User : ");
-		string strPassword = Console::readPassword("Pass : ");
+		string strUserName = this->_console.readLine("User : ");
+		string strPassword = this->_console.readPassword("Pass : ");
 
 		int iAdminIndex = this->_admins.findLoginIndex(strUserName, strPassword);
 		if (iAdminIndex >= 0) {
-			Console::printNotice("Dang nhap thanh cong! (Admin)", COLOR_GREEN);
-			Console::sleep(DELAY_TIME);
+			this->_console.printNotice("Dang nhap thanh cong! (Admin)", COLOR_GREEN);
+			this->_console.sleep(DELAY_TIME);
 			this->adminMenu();
 			return true;
 		}
 
 		int iEmployeeIndex = this->_employees.findLoginIndex(strUserName, strPassword);
 		if (iEmployeeIndex >= 0) {
-			Console::printNotice("Dang nhap thanh cong! (Employee)", COLOR_GREEN);
-			Console::sleep(DELAY_TIME);
-
-			if (this->forceChangeDefaultPassword(iEmployeeIndex)) {
-				this->employeeMenu(iEmployeeIndex);
-			}
+			this->_console.printNotice("Dang nhap thanh cong! (Employee)", COLOR_GREEN);
+			this->_console.sleep(DELAY_TIME);
+			this->forceChangeDefaultPassword(iEmployeeIndex);
+			this->employeeMenu(iEmployeeIndex);
 			return true;
 		}
 
 		iWrongTime++;
-		Console::showMessage("Username hoac password sai (" + to_string(iWrongTime) + "/" + to_string(MAX_WRONG_TIME) + ")", COLOR_RED);
+		this->_console.showMessage("Username hoac password sai (" + to_string(iWrongTime) + "/" + to_string(MAX_WRONG_TIME) + ")", COLOR_RED);
 	}
 
-	Console::showMessage("Dang nhap sai " + to_string(MAX_WRONG_TIME) + " lan - thoat chuong trinh", COLOR_RED);
+	this->_console.showMessage("Dang nhap sai " + to_string(MAX_WRONG_TIME) + " lan - thoat chuong trinh", COLOR_RED);
 	return false;
 }
 
 /**********************************************************
 * @Description Bắt buộc employee đổi password nếu đang dùng password mặc định
-* @return false nếu không ghi được file (không cho vào menu), ngược lại true
-* @attention Lặp lại đến khi đổi thành công
+* @attention Lặp lại đến khi password khác password mặc định
 **********************************************************/
-bool Application::forceChangeDefaultPassword(const int index) {
+void Application::forceChangeDefaultPassword(const int index) {
 	while (this->_employees.getUser(index).getPassword() == DEFAULT_PASSWORD) {
-		Console::clearScreen();
-		Console::printHeader("DOI PASSWORD LAN DAU");
-		Console::printNotice("Day la lan dang nhap dau tien - phai doi password moi", COLOR_YELLOW);
+		this->_console.clearScreen();
+		this->_console.printHeader("DOI PASSWORD LAN DAU");
+		this->_console.printNotice("Day la lan dang nhap dau tien - phai doi password moi", COLOR_YELLOW);
 
-		if (this->changePassword(index, true) == CHANGE_FILE_ERROR) {
-			return false;
-		}
+		this->changePassword(index);
 	}
-
-	return true;
 }
 
 /**********************************************************
@@ -135,16 +124,16 @@ bool Application::forceChangeDefaultPassword(const int index) {
 **********************************************************/
 void Application::adminMenu() {
 	while (true) {
-		Console::clearScreen();
-		Console::printHeader("MENU ADMIN");
-		Console::printMenuItem("1. Them Employee", COLOR_GREEN);
-		Console::printMenuItem("2. Xoa Employee", COLOR_GREEN);
-		Console::printMenuItem("3. Tim Employee", COLOR_GREEN);
-		Console::printMenuItem("4. Cap nhat Employee", COLOR_GREEN);
-		Console::printMenuItem("5. Hien thi thong tin Employee", COLOR_GREEN);
-		Console::printMenuItem("6. Thoat!", COLOR_RED);
+		this->_console.clearScreen();
+		this->_console.printHeader("MENU ADMIN");
+		this->_console.printMenuItem("1. Them Employee", COLOR_GREEN);
+		this->_console.printMenuItem("2. Xoa Employee", COLOR_GREEN);
+		this->_console.printMenuItem("3. Tim Employee", COLOR_GREEN);
+		this->_console.printMenuItem("4. Cap nhat Employee", COLOR_GREEN);
+		this->_console.printMenuItem("5. Hien thi thong tin Employee", COLOR_GREEN);
+		this->_console.printMenuItem("6. Thoat!", COLOR_RED);
 
-		char cChoice = Console::readChoice("Moi nhap: ");
+		char cChoice = this->_console.readChoice("Moi nhap: ");
 		switch (cChoice) {
 			case '1': {
 				this->addEmployee();
@@ -170,7 +159,7 @@ void Application::adminMenu() {
 				return;
 			}
 			default: {
-				Console::showMessage(MSG_INVALID_CHOICE, COLOR_RED);
+				this->_console.showMessage(MSG_INVALID_CHOICE, COLOR_RED);
 				break;
 			}
 		}
@@ -183,9 +172,9 @@ void Application::adminMenu() {
 * @attention Password mặc định là DEFAULT_PASSWORD
 **********************************************************/
 void Application::addEmployee() {
-	Console::clearScreen();
-	Console::printHeader("THEM EMPLOYEE");
-	Console::printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
+	this->_console.clearScreen();
+	this->_console.printHeader("THEM EMPLOYEE");
+	this->_console.printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
 
 	string strUserName;
 	string strName;
@@ -194,20 +183,20 @@ void Application::addEmployee() {
 	string strEmail;
 
 	if (!this->inputUserName(strUserName)
-		|| !Application::inputField("Ho ten: ", Validator::isValidText, MSG_INVALID_NAME, strName)
-		|| !Application::inputField("Dia chi: ", Validator::isValidText, MSG_INVALID_NAME, strAddress)
-		|| !Application::inputField("So dien thoai: ", Validator::isValidPhone, MSG_INVALID_PHONE, strPhone)
-		|| !Application::inputField("Email: ", Validator::isValidEmail, MSG_INVALID_EMAIL, strEmail)) {
+		|| !this->inputText("Ho ten: ", strName)
+		|| !this->inputText("Dia chi: ", strAddress)
+		|| !this->inputPhone("So dien thoai: ", strPhone)
+		|| !this->inputEmail("Email: ", strEmail)) {
 		return;
 	}
 
 	User newEmployee(strName, strAddress, strPhone, strEmail, strUserName, DEFAULT_PASSWORD);
 	if (!this->_employees.add(newEmployee)) {
-		Console::showMessage(MSG_FILE_ERROR, COLOR_RED);
+		this->_console.showMessage(MSG_FILE_ERROR, COLOR_RED);
 		return;
 	}
 
-	Console::showMessage(string("Them thanh cong - da cap nhat ") + EMPLOYEE_FILE + " va tao file " + strUserName + FILE_EXTENSION, COLOR_GREEN);
+	this->_console.showMessage(string("Them thanh cong - da cap nhat ") + EMPLOYEE_FILE + " va tao file " + strUserName + FILE_EXTENSION, COLOR_GREEN);
 }
 
 /**********************************************************
@@ -215,28 +204,28 @@ void Application::addEmployee() {
 * @attention Hủy nếu username không tồn tại
 **********************************************************/
 void Application::deleteEmployee() {
-	Console::clearScreen();
-	Console::printHeader("XOA EMPLOYEE");
-	Console::printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
+	this->_console.clearScreen();
+	this->_console.printHeader("XOA EMPLOYEE");
+	this->_console.printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
 
-	string strUserName = Console::readLine("Username: ");
+	string strUserName = this->_console.readLine("Username: ");
 	if (strUserName.empty()) {
-		Console::showMessage(MSG_CANCELLED, COLOR_YELLOW);
+		this->_console.showMessage(MSG_CANCELLED, COLOR_YELLOW);
 		return;
 	}
 
 	int iIndex = this->_employees.findIndex(strUserName);
 	if (iIndex < 0) {
-		Console::showMessage(MSG_NOT_FOUND, COLOR_RED);
+		this->_console.showMessage(MSG_NOT_FOUND, COLOR_RED);
 		return;
 	}
 
 	if (!this->_employees.remove(iIndex)) {
-		Console::showMessage(MSG_FILE_ERROR, COLOR_RED);
+		this->_console.showMessage(MSG_FILE_ERROR, COLOR_RED);
 		return;
 	}
 
-	Console::showMessage(string("Xoa thanh cong - da cap nhat ") + EMPLOYEE_FILE + " va xoa file " + strUserName + FILE_EXTENSION, COLOR_GREEN);
+	this->_console.showMessage(string("Xoa thanh cong - da cap nhat ") + EMPLOYEE_FILE + " va xoa file " + strUserName + FILE_EXTENSION, COLOR_GREEN);
 }
 
 /**********************************************************
@@ -244,29 +233,29 @@ void Application::deleteEmployee() {
 * @attention Hủy nếu username không tồn tại
 **********************************************************/
 void Application::findEmployee() {
-	Console::clearScreen();
-	Console::printHeader("TIM EMPLOYEE");
-	Console::printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
+	this->_console.clearScreen();
+	this->_console.printHeader("TIM EMPLOYEE");
+	this->_console.printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
 
-	string strUserName = Console::readLine("Username: ");
+	string strUserName = this->_console.readLine("Username: ");
 	if (strUserName.empty()) {
-		Console::showMessage(MSG_CANCELLED, COLOR_YELLOW);
+		this->_console.showMessage(MSG_CANCELLED, COLOR_YELLOW);
 		return;
 	}
 
 	int iIndex = this->_employees.findIndex(strUserName);
 	if (iIndex < 0) {
-		Console::showMessage(MSG_NOT_FOUND, COLOR_RED);
+		this->_console.showMessage(MSG_NOT_FOUND, COLOR_RED);
 		return;
 	}
 
 	cout << endl;
-	Console::printBorder();
+	this->_console.printBorder();
 	cout << string(INSIDE_MENU_SPACE, ' ') << "Username: " << this->_employees.getUser(iIndex).getUserName() << endl;
-	Application::printProfile(this->_employees.getUser(iIndex));
-	Console::printBorder();
+	this->printProfile(this->_employees.getUser(iIndex));
+	this->_console.printBorder();
 	cout << endl;
-	Console::pause();
+	this->_console.pause();
 }
 
 /**********************************************************
@@ -274,54 +263,69 @@ void Application::findEmployee() {
 * @attention Mỗi lần sửa thành công sẽ ghi lại file [username].txt
 **********************************************************/
 void Application::updateEmployee() {
-	Console::clearScreen();
-	Console::printHeader("CAP NHAT EMPLOYEE");
-	Console::printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
+	this->_console.clearScreen();
+	this->_console.printHeader("CAP NHAT EMPLOYEE");
+	this->_console.printNotice(MSG_HINT_CANCEL, COLOR_YELLOW);
 
-	string strUserName = Console::readLine("Username: ");
+	string strUserName = this->_console.readLine("Username: ");
 	if (strUserName.empty()) {
-		Console::showMessage(MSG_CANCELLED, COLOR_YELLOW);
+		this->_console.showMessage(MSG_CANCELLED, COLOR_YELLOW);
 		return;
 	}
 
 	int iIndex = this->_employees.findIndex(strUserName);
 	if (iIndex < 0) {
-		Console::showMessage(MSG_NOT_FOUND, COLOR_RED);
+		this->_console.showMessage(MSG_NOT_FOUND, COLOR_RED);
 		return;
 	}
 
-	while (true) {
-		Console::clearScreen();
-		Console::printHeader("CAP NHAT: " + strUserName);
-		Console::printMenuItem("1. Ho ten", COLOR_GREEN);
-		Console::printMenuItem("2. Dia chi", COLOR_GREEN);
-		Console::printMenuItem("3. So dien thoai", COLOR_GREEN);
-		Console::printMenuItem("4. Email", COLOR_GREEN);
-		Console::printMenuItem("5. Thoat", COLOR_RED);
+	User& employee = this->_employees.getUser(iIndex);
+	string strValue;
 
-		char cChoice = Console::readChoice("Lua chon: ");
+	while (true) {
+		this->_console.clearScreen();
+		this->_console.printHeader("CAP NHAT: " + strUserName);
+		this->_console.printMenuItem("1. Ho ten", COLOR_GREEN);
+		this->_console.printMenuItem("2. Dia chi", COLOR_GREEN);
+		this->_console.printMenuItem("3. So dien thoai", COLOR_GREEN);
+		this->_console.printMenuItem("4. Email", COLOR_GREEN);
+		this->_console.printMenuItem("5. Thoat", COLOR_RED);
+
+		char cChoice = this->_console.readChoice("Lua chon: ");
 		switch (cChoice) {
 			case '1': {
-				this->updateField(iIndex, FIELD_NAME);
+				if (this->inputText("Ho ten moi: ", strValue)) {
+					employee.setName(strValue);
+					this->saveProfileChange(employee);
+				}
 				break;
 			}
 			case '2': {
-				this->updateField(iIndex, FIELD_ADDRESS);
+				if (this->inputText("Dia chi moi: ", strValue)) {
+					employee.setAddress(strValue);
+					this->saveProfileChange(employee);
+				}
 				break;
 			}
 			case '3': {
-				this->updateField(iIndex, FIELD_PHONE);
+				if (this->inputPhone("So dien thoai moi: ", strValue)) {
+					employee.setPhone(strValue);
+					this->saveProfileChange(employee);
+				}
 				break;
 			}
 			case '4': {
-				this->updateField(iIndex, FIELD_EMAIL);
+				if (this->inputEmail("Email moi: ", strValue)) {
+					employee.setEmail(strValue);
+					this->saveProfileChange(employee);
+				}
 				break;
 			}
 			case '5': {
 				return;
 			}
 			default: {
-				Console::showMessage(MSG_INVALID_CHOICE, COLOR_RED);
+				this->_console.showMessage(MSG_INVALID_CHOICE, COLOR_RED);
 				break;
 			}
 		}
@@ -329,81 +333,39 @@ void Application::updateEmployee() {
 }
 
 /**********************************************************
-* @Description Nhập giá trị mới cho một thuộc tính của employee và ghi file hồ sơ
-* @attention Ghi file thất bại thì giá trị cũ được khôi phục
+* @Description Ghi hồ sơ employee ra file [username].txt và báo kết quả
 **********************************************************/
-void Application::updateField(const int index, const ProfileField field) {
-	User& employee = this->_employees.getUser(index);
-	const User backup = employee;
-
-	string strValue;
-	bool bAssigned = false;
-
-	switch (field) {
-		case FIELD_NAME: {
-			if (!Application::inputField("Ho ten moi: ", Validator::isValidText, MSG_INVALID_NAME, strValue)) {
-				return;
-			}
-			bAssigned = employee.setName(strValue);
-			break;
-		}
-		case FIELD_ADDRESS: {
-			if (!Application::inputField("Dia chi moi: ", Validator::isValidText, MSG_INVALID_NAME, strValue)) {
-				return;
-			}
-			bAssigned = employee.setAddress(strValue);
-			break;
-		}
-		case FIELD_PHONE: {
-			if (!Application::inputField("So dien thoai moi: ", Validator::isValidPhone, MSG_INVALID_PHONE, strValue)) {
-				return;
-			}
-			bAssigned = employee.setPhone(strValue);
-			break;
-		}
-		case FIELD_EMAIL: {
-			if (!Application::inputField("Email moi: ", Validator::isValidEmail, MSG_INVALID_EMAIL, strValue)) {
-				return;
-			}
-			bAssigned = employee.setEmail(strValue);
-			break;
-		}
-		default: {
-			return;
-		}
-	}
-
-	if (!bAssigned || !this->_employees.saveProfile(employee)) {
-		employee = backup;
-		Console::showMessage(MSG_FILE_ERROR, COLOR_RED);
+void Application::saveProfileChange(const User& employee) const {
+	if (!this->_employees.saveProfile(employee)) {
+		this->_console.showMessage(MSG_FILE_ERROR, COLOR_RED);
 		return;
 	}
 
-	Console::showMessage("Thay doi thanh cong - da ghi file " + employee.getUserName() + FILE_EXTENSION, COLOR_GREEN);
+	this->_console.showMessage("Thay doi thanh cong - da ghi file " + employee.getUserName() + FILE_EXTENSION, COLOR_GREEN);
 }
 
 /**********************************************************
 * @Description Hiển thị thông tin toàn bộ employee
 **********************************************************/
 void Application::printAllEmployees() const {
-	Console::clearScreen();
-	Console::printHeader("DANH SACH EMPLOYEE");
+	this->_console.clearScreen();
+	this->_console.printHeader("DANH SACH EMPLOYEE");
 
 	if (this->_employees.getCount() == 0) {
-		Console::printNotice("Danh sach trong", COLOR_YELLOW);
+		this->_console.printNotice("Danh sach trong", COLOR_YELLOW);
 	}
 
 	for (size_t iIndex = 0; iIndex < this->_employees.getCount(); iIndex++) {
 		const User& employee = this->_employees.getUser(static_cast<int>(iIndex));
 
-		Console::printBorder();
+		this->_console.printBorder();
 		cout << string(INSIDE_MENU_SPACE, ' ') << "Username: " << employee.getUserName() << endl;
-		Application::printProfile(employee);
+		this->printProfile(employee);
 	}
 
-	Console::printBorder();
+	this->_console.printBorder();
 	cout << endl;
-	Console::pause();
+	this->_console.pause();
 }
 
 /**********************************************************
@@ -411,27 +373,29 @@ void Application::printAllEmployees() const {
 **********************************************************/
 void Application::employeeMenu(const int index) {
 	while (true) {
-		Console::clearScreen();
-		Console::printHeader("MENU EMPLOYEE");
-		Console::printMenuItem("1. Xem thong tin tai khoan", COLOR_GREEN);
-		Console::printMenuItem("2. Doi password", COLOR_GREEN);
-		Console::printMenuItem("3. Thoat", COLOR_RED);
+		this->_console.clearScreen();
+		this->_console.printHeader("MENU EMPLOYEE");
+		this->_console.printMenuItem("1. Xem thong tin tai khoan", COLOR_GREEN);
+		this->_console.printMenuItem("2. Doi password", COLOR_GREEN);
+		this->_console.printMenuItem("3. Thoat", COLOR_RED);
 
-		char cChoice = Console::readChoice("Moi nhap: ");
+		char cChoice = this->_console.readChoice("Moi nhap: ");
 		switch (cChoice) {
 			case '1': {
 				this->viewAccount(index);
 				break;
 			}
 			case '2': {
-				this->changePassword(index, false);
+				this->_console.clearScreen();
+				this->_console.printHeader("DOI PASSWORD");
+				this->changePassword(index);
 				break;
 			}
 			case '3': {
 				return;
 			}
 			default: {
-				Console::showMessage(MSG_INVALID_CHOICE, COLOR_RED);
+				this->_console.showMessage(MSG_INVALID_CHOICE, COLOR_RED);
 				break;
 			}
 		}
@@ -439,65 +403,50 @@ void Application::employeeMenu(const int index) {
 }
 
 /**********************************************************
-* @Description Hiển thị thông tin employee đọc từ file [username].txt
-* @attention Báo lỗi nếu không đọc được file
+* @Description Hiển thị thông tin của employee đang đăng nhập
 **********************************************************/
 void Application::viewAccount(const int index) const {
-	string strUserName = this->_employees.getUser(index).getUserName();
-	Profile profile;
-
-	if (!this->_employees.readProfile(strUserName, profile)) {
-		Console::showMessage("Khong doc duoc file " + strUserName + FILE_EXTENSION, COLOR_RED);
-		return;
-	}
+	const User& employee = this->_employees.getUser(index);
 
 	cout << endl;
-	Console::printBorder();
-	cout << string(INSIDE_MENU_SPACE, ' ') << "Username: " << strUserName << endl;
-	Application::printProfile(profile);
-	Console::printBorder();
+	this->_console.printBorder();
+	cout << string(INSIDE_MENU_SPACE, ' ') << "Username: " << employee.getUserName() << endl;
+	this->printProfile(employee);
+	this->_console.printBorder();
 	cout << endl;
-	Console::pause();
+	this->_console.pause();
 }
 
 /**********************************************************
 * @Description Đổi password của employee
-* @return CHANGE_SUCCESS nếu đổi được, CHANGE_CANCELLED nếu nhập sai/hủy,
-* CHANGE_FILE_ERROR nếu không ghi được file
-* @attention forced = true (đăng nhập lần đầu) thì không hỏi password cũ
-* @attention Nhập password mới 2 lần để xác nhận, ghi cập nhật Employees.txt
+* @attention Phải nhập đúng password cũ, nhập password mới 2 lần để xác nhận
+* @attention Thành công thì ghi cập nhật Employees.txt, sai thì hủy
 **********************************************************/
-ChangeResult Application::changePassword(const int index, const bool forced) {
-	if (!forced) {
-		Console::clearScreen();
-		Console::printHeader("DOI PASSWORD");
-
-		string strOldPassword = Console::readPassword("Nhap password cu: ");
-		if (strOldPassword != this->_employees.getUser(index).getPassword()) {
-			Console::showMessage("Password cu khong dung - huy doi password", COLOR_RED);
-			return CHANGE_CANCELLED;
-		}
+void Application::changePassword(const int index) {
+	string strOldPassword = this->_console.readPassword("Nhap password cu: ");
+	if (strOldPassword != this->_employees.getUser(index).getPassword()) {
+		this->_console.showMessage("Password cu khong dung - huy doi password", COLOR_RED);
+		return;
 	}
 
-	string strNewPassword = Console::readPassword("Nhap password moi: ");
-	if (!Validator::isValidPassword(strNewPassword)) {
-		Console::showMessage(MSG_INVALID_PASSWORD, COLOR_RED);
-		return CHANGE_CANCELLED;
+	string strNewPassword = this->_console.readPassword("Nhap password moi: ");
+	if (!this->_validator.isValidPassword(strNewPassword)) {
+		this->_console.showMessage(MSG_INVALID_PASSWORD, COLOR_RED);
+		return;
 	}
 
-	string strConfirmPassword = Console::readPassword("Nhap lai password moi: ");
+	string strConfirmPassword = this->_console.readPassword("Nhap lai password moi: ");
 	if (strNewPassword != strConfirmPassword) {
-		Console::showMessage("Hai lan nhap khong khop - huy doi password", COLOR_RED);
-		return CHANGE_CANCELLED;
+		this->_console.showMessage("Hai lan nhap khong khop - huy doi password", COLOR_RED);
+		return;
 	}
 
 	if (!this->_employees.updatePassword(index, strNewPassword)) {
-		Console::showMessage(MSG_FILE_ERROR, COLOR_RED);
-		return CHANGE_FILE_ERROR;
+		this->_console.showMessage(MSG_FILE_ERROR, COLOR_RED);
+		return;
 	}
 
-	Console::showMessage(string("Doi password thanh cong - da cap nhat ") + EMPLOYEE_FILE, COLOR_GREEN);
-	return CHANGE_SUCCESS;
+	this->_console.showMessage(string("Doi password thanh cong - da cap nhat ") + EMPLOYEE_FILE, COLOR_GREEN);
 }
 
 /**********************************************************
@@ -508,20 +457,20 @@ ChangeResult Application::changePassword(const int index, const bool forced) {
 **********************************************************/
 bool Application::inputUserName(string& userName) const {
 	while (true) {
-		string strInput = Console::readLine("Username: ");
+		string strInput = this->_console.readLine("Username: ");
 
 		if (strInput.empty()) {
-			Console::showMessage(MSG_CANCELLED, COLOR_YELLOW);
+			this->_console.showMessage(MSG_CANCELLED, COLOR_YELLOW);
 			return false;
 		}
 
-		if (!Validator::isValidUserName(strInput)) {
-			Console::printNotice(MSG_INVALID_USERNAME, COLOR_RED);
+		if (!this->_validator.isValidUserName(strInput)) {
+			this->_console.printNotice(MSG_INVALID_USERNAME, COLOR_RED);
 			continue;
 		}
 
 		if (this->_employees.exists(strInput) || this->_admins.exists(strInput)) {
-			Console::showMessage("Username da ton tai - khong them", COLOR_RED);
+			this->_console.showMessage("Username da ton tai - khong them", COLOR_RED);
 			return false;
 		}
 
@@ -531,33 +480,78 @@ bool Application::inputUserName(string& userName) const {
 }
 
 /**********************************************************
-* @Description Nhập một thông tin và kiểm tra bằng hàm validator
+* @Description Nhập họ tên hoặc địa chỉ
 * @return true nếu nhập hợp lệ, false nếu người dùng để trống để hủy
 * @attention Nhập sai thì báo lỗi và cho nhập lại
 **********************************************************/
-bool Application::inputField(const string& label, bool (*pValidator)(const string&),
-	const string& errorMessage, string& value) {
+bool Application::inputText(const string& label, string& value) const {
 	while (true) {
-		string strInput = Console::readLine(label);
+		string strInput = this->_console.readLine(label);
 
 		if (strInput.empty()) {
-			Console::showMessage(MSG_CANCELLED, COLOR_YELLOW);
+			this->_console.showMessage(MSG_CANCELLED, COLOR_YELLOW);
 			return false;
 		}
 
-		if (pValidator(strInput)) {
+		if (this->_validator.isValidText(strInput)) {
 			value = strInput;
 			return true;
 		}
 
-		Console::printNotice(errorMessage, COLOR_RED);
+		this->_console.printNotice(MSG_INVALID_TEXT, COLOR_RED);
+	}
+}
+
+/**********************************************************
+* @Description Nhập số điện thoại
+* @return true nếu nhập hợp lệ, false nếu người dùng để trống để hủy
+* @attention Nhập sai thì báo lỗi và cho nhập lại
+**********************************************************/
+bool Application::inputPhone(const string& label, string& value) const {
+	while (true) {
+		string strInput = this->_console.readLine(label);
+
+		if (strInput.empty()) {
+			this->_console.showMessage(MSG_CANCELLED, COLOR_YELLOW);
+			return false;
+		}
+
+		if (this->_validator.isValidPhone(strInput)) {
+			value = strInput;
+			return true;
+		}
+
+		this->_console.printNotice(MSG_INVALID_PHONE, COLOR_RED);
+	}
+}
+
+/**********************************************************
+* @Description Nhập địa chỉ email
+* @return true nếu nhập hợp lệ, false nếu người dùng để trống để hủy
+* @attention Nhập sai thì báo lỗi và cho nhập lại
+**********************************************************/
+bool Application::inputEmail(const string& label, string& value) const {
+	while (true) {
+		string strInput = this->_console.readLine(label);
+
+		if (strInput.empty()) {
+			this->_console.showMessage(MSG_CANCELLED, COLOR_YELLOW);
+			return false;
+		}
+
+		if (this->_validator.isValidEmail(strInput)) {
+			value = strInput;
+			return true;
+		}
+
+		this->_console.printNotice(MSG_INVALID_EMAIL, COLOR_RED);
 	}
 }
 
 /**********************************************************
 * @Description In họ tên, địa chỉ, số điện thoại, email
 **********************************************************/
-void Application::printProfile(const Profile& profile) {
+void Application::printProfile(const Profile& profile) const {
 	cout << string(INSIDE_MENU_SPACE, ' ') << "Ten: " << profile.getName() << endl;
 	cout << string(INSIDE_MENU_SPACE, ' ') << "Dia chi: " << profile.getAddress() << endl;
 	cout << string(INSIDE_MENU_SPACE, ' ') << "So dien thoai: " << profile.getPhone() << endl;

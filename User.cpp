@@ -29,7 +29,9 @@ string User::getPassword() const {
 * @attention Trả về false thì giá trị cũ được giữ nguyên
 **********************************************************/
 bool User::setPassword(const string& password) {
-	if (!Validator::isValidPassword(password)) {
+	Validator validator;
+
+	if (!validator.isValidPassword(password)) {
 		return false;
 	}
 

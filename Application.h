@@ -1,22 +1,11 @@
 #pragma once
 
 #include <string>
+#include "Console.h"
 #include "Profile.h"
 #include "User.h"
 #include "UserManager.h"
-
-enum ChangeResult {
-	CHANGE_SUCCESS,
-	CHANGE_CANCELLED,
-	CHANGE_FILE_ERROR
-};
-
-enum ProfileField {
-	FIELD_NAME,
-	FIELD_ADDRESS,
-	FIELD_PHONE,
-	FIELD_EMAIL
-};
+#include "Validator.h"
 
 class Application {
 public:
@@ -27,7 +16,7 @@ public:
 private:
 	// Đăng nhập
 	bool login();
-	bool forceChangeDefaultPassword(const int index);
+	void forceChangeDefaultPassword(const int index);
 
 	// Chức năng admin
 	void adminMenu();
@@ -35,21 +24,23 @@ private:
 	void deleteEmployee();
 	void findEmployee();
 	void updateEmployee();
-	void updateField(const int index, const ProfileField field);
+	void saveProfileChange(const User& employee) const;
 	void printAllEmployees() const;
 
 	// Chức năng employee
 	void employeeMenu(const int index);
 	void viewAccount(const int index) const;
-	ChangeResult changePassword(const int index, const bool forced);
+	void changePassword(const int index);
 
 	// Hàm bổ trợ
 	bool inputUserName(std::string& userName) const;
-	static bool inputField(const std::string& label, bool (*pValidator)(const std::string&),
-		const std::string& errorMessage, std::string& value);
-	static void printProfile(const Profile& profile);
+	bool inputText(const std::string& label, std::string& value) const;
+	bool inputPhone(const std::string& label, std::string& value) const;
+	bool inputEmail(const std::string& label, std::string& value) const;
+	void printProfile(const Profile& profile) const;
 
+	Console _console;
+	Validator _validator;
 	UserManager<User> _admins;
 	UserManager<User> _employees;
 };
-

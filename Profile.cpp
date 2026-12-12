@@ -44,7 +44,9 @@ string Profile::getEmail() const {
 * @attention Trả về false thì giá trị cũ được giữ nguyên
 **********************************************************/
 bool Profile::setName(const string& name) {
-	if (!Validator::isValidText(name)) {
+	Validator validator;
+
+	if (!validator.isValidText(name)) {
 		return false;
 	}
 
@@ -58,7 +60,9 @@ bool Profile::setName(const string& name) {
 * @attention Trả về false thì giá trị cũ được giữ nguyên
 **********************************************************/
 bool Profile::setAddress(const string& address) {
-	if (!Validator::isValidText(address)) {
+	Validator validator;
+
+	if (!validator.isValidText(address)) {
 		return false;
 	}
 
@@ -72,7 +76,9 @@ bool Profile::setAddress(const string& address) {
 * @attention Trả về false thì giá trị cũ được giữ nguyên
 **********************************************************/
 bool Profile::setPhone(const string& phone) {
-	if (!Validator::isValidPhone(phone)) {
+	Validator validator;
+
+	if (!validator.isValidPhone(phone)) {
 		return false;
 	}
 
@@ -86,7 +92,9 @@ bool Profile::setPhone(const string& phone) {
 * @attention Trả về false thì giá trị cũ được giữ nguyên
 **********************************************************/
 bool Profile::setEmail(const string& email) {
-	if (!Validator::isValidEmail(email)) {
+	Validator validator;
+
+	if (!validator.isValidEmail(email)) {
 		return false;
 	}
 

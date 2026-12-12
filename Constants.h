@@ -22,11 +22,6 @@ const int DELAY_TIME = 1000;
 
 // ===== Ràng buộc dữ liệu =====
 const size_t PHONE_LENGTH = 10;
-const size_t MIN_PASSWORD_LENGTH = 6;
-const size_t MAX_PASSWORD_LENGTH = 32;
-const size_t MAX_USERNAME_LENGTH = 30;
-const size_t MAX_TEXT_LENGTH = 100;
-const size_t MAX_EMAIL_LENGTH = 100;
 const size_t MIN_TOP_LEVEL_DOMAIN_LENGTH = 2;
 const size_t PROFILE_LINE_COUNT = 4;   // họ tên, địa chỉ, số điện thoại, email
 

@@ -4,22 +4,18 @@
 
 class Console {
 public:
-	static void enableColor();
-	static void clearScreen();
-	static void pause();
-	static void sleep(const int milliseconds);
+	void enableColor() const;
+	void clearScreen() const;
+	void pause() const;
+	void sleep(const int milliseconds) const;
 
-	static void printHeader(const std::string& title);
-	static void printBorder();
-	static void printMenuItem(const std::string& text, const char* color);
-	static void printNotice(const std::string& message, const char* color);
-	static void showMessage(const std::string& message, const char* color);
+	void printHeader(const std::string& title) const;
+	void printBorder() const;
+	void printMenuItem(const std::string& text, const char* color) const;
+	void printNotice(const std::string& message, const char* color) const;
+	void showMessage(const std::string& message, const char* color) const;
 
-	static std::string readLine(const std::string& prompt);
-	static char readChoice(const std::string& prompt);
-	static std::string readPassword(const std::string& prompt);
-
-private:
-	static int readKey();
+	std::string readLine(const std::string& prompt) const;
+	char readChoice(const std::string& prompt) const;
+	std::string readPassword(const std::string& prompt) const;
 };
-
