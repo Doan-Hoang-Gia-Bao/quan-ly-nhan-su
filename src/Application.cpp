@@ -19,7 +19,7 @@ const char* const MSG_INVALID_PASSWORD = "Password khong duoc de trong";
 /**********************************************************
 * @Description Khởi tạo ứng dụng với hai danh sách tài khoản
 **********************************************************/
-Application::Application() : _admins(ADMIN_FILE), _employees(EMPLOYEE_FILE) {
+Application::Application() : _admins(string(DATA_DIR) + ADMIN_FILE), _employees(string(DATA_DIR) + EMPLOYEE_FILE) {
 }
 
 /**********************************************************

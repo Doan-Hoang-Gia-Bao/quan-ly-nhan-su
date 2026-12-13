@@ -14,6 +14,7 @@ const char* const COLOR_CYAN   = "\033[96m";
 const char* const ADMIN_FILE     = "Administrators.txt";
 const char* const EMPLOYEE_FILE  = "Employees.txt";
 const char* const FILE_EXTENSION = ".txt";
+const char* const DATA_DIR       = "../data/";   // thư mục chứa file .txt (tính từ thư mục build)
 
 // ===== Hằng số hệ thống =====
 const char* const DEFAULT_PASSWORD = "111111";

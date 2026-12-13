@@ -73,7 +73,7 @@ public:
 	* @attention Mỗi thông tin một dòng: họ tên, địa chỉ, số điện thoại, email
 	**********************************************************/
 	bool saveProfile(const T& user) const {
-		std::ofstream fileProfile((user.getUserName() + FILE_EXTENSION).c_str());
+		std::ofstream fileProfile((std::string(DATA_DIR) + user.getUserName() + FILE_EXTENSION).c_str());
 		if (!fileProfile.is_open()) {
 			return false;
 		}
@@ -93,7 +93,7 @@ public:
 	* @return false nếu không mở được file
 	**********************************************************/
 	bool readProfile(const std::string& userName, Profile& profile) const {
-		std::ifstream fileProfile((userName + FILE_EXTENSION).c_str());
+		std::ifstream fileProfile((std::string(DATA_DIR) + userName + FILE_EXTENSION).c_str());
 		if (!fileProfile.is_open()) {
 			return false;
 		}
@@ -134,7 +134,7 @@ public:
 			return false;
 		}
 
-		std::remove((strUserName + FILE_EXTENSION).c_str());
+		std::remove((std::string(DATA_DIR) + strUserName + FILE_EXTENSION).c_str());
 		return true;
 	}
 
